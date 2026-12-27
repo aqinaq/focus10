@@ -47,6 +47,8 @@ export default function Modal({ open, onClose, label, children, size = 'max-w-md
     document.addEventListener('keydown', onKeyDown)
 
     const focusTimer = setTimeout(() => {
+      // Қолданушы өріске өзі өтіп үлгерсе, фокусын тартып алмаймыз
+      if (panelRef.current?.contains(document.activeElement)) return
       const target =
         panelRef.current?.querySelector('[data-autofocus]') ?? panelRef.current
       target?.focus()
