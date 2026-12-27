@@ -5,15 +5,15 @@ import { useUI } from '../context/uiContext'
 import { useI18n } from '../i18n/i18nContext'
 
 /**
- * `area` — Hero-дағы нағыз скриншоттың қай бөлігі ерекшеленетіні (сурет
- * өлшеміне қатысты пайызбен). Реті аудармадағы `demo.steps` тізімімен
- * сәйкес келеді.
+ * Нағыз скриншоттың қай бөлігі ерекшеленетіні (сурет өлшеміне қатысты
+ * пайызбен). Реті аудармадағы `demo.steps` тізімімен сәйкес келеді.
+ * Мәндерді `npm run screenshots` есептеп береді.
  */
 const areas = [
-  { left: 9, top: 14.5, width: 81.5, height: 14.5 },
-  { left: 9, top: 48, width: 54, height: 51 },
-  { left: 64.5, top: 48, width: 26, height: 48.5 },
-  { left: 82.5, top: 50.5, width: 8, height: 5 },
+  { src: '/app-dashboard.png', left: 9.4, top: 26, width: 81.2, height: 14.1 },
+  { src: '/app-tasks.png', left: 9.4, top: 12.7, width: 53.5, height: 74.4 },
+  { src: '/app-tasks.png', left: 64.7, top: 12.7, width: 25.9, height: 49.3 },
+  { src: '/app-tasks.png', left: 83.5, top: 15.7, width: 5.2, height: 3.7 },
 ]
 
 const STEP_MS = 3200
@@ -68,7 +68,7 @@ export default function DemoModal({ open, onClose }) {
 
       <div className="relative mt-5 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 sm:mt-6">
         <img
-          src="/app-dashboard.png"
+          src={area.src}
           width={2720}
           height={1640}
           alt={t('demo.imageAlt')}

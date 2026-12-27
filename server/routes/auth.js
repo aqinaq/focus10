@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { Router } from 'express'
-import { one, pool, seedWorkspace } from '../db.js'
+import { APP_TZ, one, pool, seedWorkspace } from '../db.js'
 import {
   COOKIE_NAME,
   cookieOptions,
@@ -11,6 +11,7 @@ import {
   verifyPassword,
   userForToken,
 } from '../auth.js'
+import { seedDemo } from '../lib/demo.js'
 import rateLimit from '../rateLimit.js'
 import { appUrl, mailEnabled, sendMail } from '../lib/mail.js'
 import { consumeToken, issueToken, TOKEN_KINDS } from '../lib/tokens.js'
@@ -24,18 +25,36 @@ const authLimit = rateLimit({ windowMs: 60_000, max: 10 })
 // «тазалап» тастамауы керек
 const mailLimit = rateLimit({ windowMs: 60_000, max: 4 })
 
-router.post('/guest', authLimit, async (req, res, next) => {
-  try {
-    const existing = await userForToken(req.cookies?.[COOKIE_NAME])
-    if (existing) return res.json({ user: existing })
+/** Қонақ пен оның мысал дерегі бір транзакцияда құрылады. */
+async function createGuest(lang) {
+  const id = randomBytes(24).toString('hex')
+  const client = await pool.connect()
 
-    const id = randomBytes(24).toString('hex')
-    const user = await one(
+  try {
+    await client.query('BEGIN')
+    const { rows } = await client.query(
       `INSERT INTO users (name, email, password_hash, is_guest)
        VALUES ($1, $2, $3, true)
        RETURNING id, name, email, is_guest`,
       ['Guest', `guest-${id}@focus10.invalid`, randomBytes(64).toString('hex')],
     )
+    await seedDemo(client, rows[0].id, { lang, timeZone: APP_TZ })
+    await client.query('COMMIT')
+    return rows[0]
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
+router.post('/guest', authLimit, async (req, res, next) => {
+  try {
+    const existing = await userForToken(req.cookies?.[COOKIE_NAME])
+    if (existing) return res.json({ user: existing })
+
+    const user = await createGuest(req.lang)
     res.cookie(COOKIE_NAME, await createSession(user.id), cookieOptions)
     res.status(201).json({ user: { ...user, email: null, email_verified: false } })
   } catch (error) {

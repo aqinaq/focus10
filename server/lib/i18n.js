@@ -84,6 +84,16 @@ const messages = {
     'seed.task1': 'Focus10-мен танысу',
     'seed.task2': 'Бірінші тапсырманы қосу',
     'seed.task3': 'Таймерді іске қосып көру',
+
+    'demo.project.website': 'Клиент сайты',
+    'demo.project.mobile': 'Мобиль қосымша',
+    'demo.project.internal': 'Ішкі жұмыс',
+    'demo.task.homepage': 'Басты беттің дизайнын жаңарту',
+    'demo.task.onboarding': 'Онбординг экрандарын жинау',
+    'demo.task.invoice': 'Айлық шотты жіберу',
+    'demo.task.push': 'Push-хабарламаларды тексеру',
+    'demo.task.audit': 'Дизайн жүйесін аудиттеу',
+    'demo.task.research': 'Бәсекелестерді зерттеу',
   },
 
   en: {
@@ -157,6 +167,16 @@ const messages = {
     'seed.task1': 'Take a look around Focus10',
     'seed.task2': 'Add your first task',
     'seed.task3': 'Try starting the timer',
+
+    'demo.project.website': 'Client website',
+    'demo.project.mobile': 'Mobile app',
+    'demo.project.internal': 'Internal',
+    'demo.task.homepage': 'Redesign the homepage',
+    'demo.task.onboarding': 'Build the onboarding screens',
+    'demo.task.invoice': 'Send the monthly invoice',
+    'demo.task.push': 'Test push notifications',
+    'demo.task.audit': 'Audit the design system',
+    'demo.task.research': 'Competitor research',
   },
 }
 

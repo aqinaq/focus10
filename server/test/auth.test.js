@@ -32,7 +32,45 @@ describe('Тіркелу', () => {
     assert.equal(registered.data.user.id, guest.data.user.id)
     assert.equal(registered.data.user.is_guest, false)
     const tasks = await client.request('/api/tasks')
-    assert.deepEqual(tasks.data.tasks.map((item) => item.title), ['Қонақ тапсырмасы'])
+    const own = tasks.data.tasks.filter((item) => !item.is_sample)
+    assert.deepEqual(own.map((item) => item.title), ['Қонақ тапсырмасы'])
+  })
+
+  test('қонақ толтырылған мысал аптаны көреді', async () => {
+    const client = createClient(server.base)
+    await client.request('/api/auth/guest', { method: 'POST' })
+
+    const { data: week } = await client.request('/api/reports/week')
+    assert.ok(week.week_seconds > 5 * 3600)
+    assert.equal(week.by_project.length, 3)
+
+    const { data: insights } = await client.request('/api/reports/insights')
+    assert.equal(insights.ready, true)
+
+    const { data: log } = await client.request('/api/timer/entries')
+    assert.ok(log.entries.every((entry) => new Date(entry.ended_at) <= new Date()))
+  })
+
+  test('мысал деректі өшіру өз жазбаларына да, бөтен қолданушыға да тимейді', async () => {
+    const client = createClient(server.base)
+    const other = createClient(server.base)
+    await client.request('/api/auth/guest', { method: 'POST' })
+    await other.request('/api/auth/guest', { method: 'POST' })
+    const { data: before } = await client.request('/api/projects')
+    await client.request('/api/tasks', {
+      method: 'POST',
+      body: { title: 'Менің ісім', project_id: before.projects[0].id },
+    })
+
+    const cleared = await client.request('/api/tasks/samples', { method: 'DELETE' })
+    assert.equal(cleared.status, 204)
+
+    const { data: mine } = await client.request('/api/tasks')
+    assert.deepEqual(mine.tasks.map((task) => task.title), ['Менің ісім'])
+    assert.equal(mine.tasks[0].project_id, null)
+    assert.deepEqual((await client.request('/api/projects')).data.projects, [])
+    assert.deepEqual((await client.request('/api/timer/entries')).data.entries, [])
+    assert.equal((await other.request('/api/tasks')).data.tasks.length, 6)
   })
 
   test('дұрыс дерекпен аккаунт құрылады және сессия беріледі', async () => {

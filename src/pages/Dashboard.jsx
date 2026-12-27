@@ -16,6 +16,7 @@ import PlanPanel from '../components/dashboard/PlanPanel'
 import TaskRow from '../components/dashboard/TaskRow'
 import ProjectsPanel from '../components/dashboard/ProjectsPanel'
 import InsightsPanel from '../components/dashboard/InsightsPanel'
+import SampleBanner from '../components/dashboard/SampleBanner'
 import VerifyBanner from '../components/dashboard/VerifyBanner'
 import UserMenu from '../components/dashboard/UserMenu'
 import LanguageSwitcher from '../components/LanguageSwitcher'
@@ -42,6 +43,8 @@ export default function Dashboard() {
   const [active, setActive] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  // Әр өзгерістен кейін өседі: уақыт жазбаларының панелі соған қарап жаңарады
+  const [revision, setRevision] = useState(0)
 
   const [title, setTitle] = useState('')
   const [projectId, setProjectId] = useState('')
@@ -146,6 +149,7 @@ export default function Dashboard() {
       // Күй серверден ажырап қалмауы үшін толық қайта жүктейміз
       await loadAll().catch(() => {})
     } finally {
+      setRevision((current) => current + 1)
       setBusy(false)
     }
   }
@@ -231,6 +235,17 @@ export default function Dashboard() {
 
       <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <VerifyBanner />
+        {tasks.some((task) => task.is_sample) && (
+          <SampleBanner
+            busy={busy}
+            onClear={() =>
+              mutate(async () => {
+                await api.clearSamples()
+                await loadAll()
+              })
+            }
+          />
+        )}
 
         {/* Жүріп тұрған таймер. Мобильде тік жайғасады: жоғарыда тапсырма аты,
             астында сағат пен тоқтату батырмасы — батырма кең әрі саусаққа
@@ -295,6 +310,7 @@ export default function Dashboard() {
         <TimeEntriesPanel
           tasks={tasks}
           busy={busy}
+          revision={revision}
           onChange={(action) => mutate(action, { reloadTiming: true })}
         />
 
@@ -491,7 +507,8 @@ export default function Dashboard() {
                           )
                           refreshProjects()
                         },
-                        { reloadTiming: task.running },
+                        // Тапсырмамен бірге оның уақыты да өшеді → есеп өзгереді
+                        { reloadTiming: true },
                       )
                     }
                   />

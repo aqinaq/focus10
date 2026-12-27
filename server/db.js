@@ -156,6 +156,10 @@ const SCHEMA = `
   ALTER TABLE tasks ADD COLUMN IF NOT EXISTS priority SMALLINT NOT NULL DEFAULT 2;
   ALTER TABLE tasks ADD COLUMN IF NOT EXISTS due_date DATE;
 
+  -- Қонаққа берілетін мысал дерек: өз жазбаларына тимей өшіру үшін белгі
+  ALTER TABLE projects ADD COLUMN IF NOT EXISTS is_sample BOOLEAN NOT NULL DEFAULT false;
+  ALTER TABLE tasks ADD COLUMN IF NOT EXISTS is_sample BOOLEAN NOT NULL DEFAULT false;
+
   -- Күндік жоспар: «бүгін қанша уақытым бар» деген жауап пен содан шыққан
   -- тізім. Бір күнге бір жоспар — қайта жоспарласа, ескісі ауысады.
   CREATE TABLE IF NOT EXISTS day_plans (

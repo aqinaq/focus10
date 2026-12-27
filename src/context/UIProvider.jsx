@@ -11,7 +11,7 @@ const TOAST_MS = 4000
 export function UIProvider({ children }) {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [auth, setAuth] = useState(null) // null | { mode }
+  const [auth, setAuth] = useState(null) // null | { mode, id }
   const [demoOpen, setDemoOpen] = useState(false)
   const [toasts, setToasts] = useState([])
 
@@ -45,20 +45,25 @@ export function UIProvider({ children }) {
     [dismiss],
   )
 
+  // Әр ашылу — жаңа `id`, яғни жаңа бос форма. Режим ауысса, `id` сақталады.
+  const openAuth = useCallback((mode) => {
+    setAuth({ mode, id: (nextIdRef.current += 1) })
+  }, [])
+
   const value = useMemo(
     () => ({
       // Кірген қолданушыға тіркелу формасын қайта көрсетудің мағынасы жоқ —
       // оны бірден қолданбаға жібереміз.
       openSignup: () =>
-        user && !user.is_guest ? navigate('/app') : setAuth({ mode: 'signup' }),
-      openSignin: () => (user && !user.is_guest ? navigate('/app') : setAuth({ mode: 'signin' })),
+        user && !user.is_guest ? navigate('/app') : openAuth('signup'),
+      openSignin: () => (user && !user.is_guest ? navigate('/app') : openAuth('signin')),
       // Сілтеменің мерзімі өтіп кетсе, «жаңасын сұра» дегеннің орындалатын
       // жолы осы
-      openForgot: () => setAuth({ mode: 'forgot' }),
+      openForgot: () => openAuth('forgot'),
       openDemo: () => setDemoOpen(true),
       notify,
     }),
-    [notify, user, navigate],
+    [notify, user, navigate, openAuth],
   )
 
   const closeAuth = useCallback(() => setAuth(null), [])
@@ -69,10 +74,11 @@ export function UIProvider({ children }) {
       {children}
 
       <AuthModal
+        key={auth?.id ?? 'closed'}
         open={auth !== null}
         mode={auth?.mode ?? 'signup'}
         onClose={closeAuth}
-        onSwitchMode={(mode) => setAuth({ mode })}
+        onSwitchMode={(mode) => setAuth((current) => ({ ...current, mode }))}
       />
       <DemoModal open={demoOpen} onClose={closeDemo} />
       <ToastStack toasts={toasts} onDismiss={dismiss} />

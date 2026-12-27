@@ -45,6 +45,11 @@ export default {
     sessionNote: 'Guest data stays available in this browser for up to 30 days. Create an account to access it from another device.',
   },
 
+  sample: {
+    banner: 'This is sample data, so you can see a working week. Clear it whenever you want to start your own.',
+    clear: 'Clear sample data',
+  },
+
   hero: {
     badge: 'Interactive demo — sample data included',
     title: 'Track the work. Keep the evidence.',

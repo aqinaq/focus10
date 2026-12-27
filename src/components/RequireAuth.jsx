@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
 import WakingLoader from './WakingLoader'
 
@@ -7,9 +7,16 @@ export default function RequireAuth({ children }) {
   const { user, loading, waking, startGuest } = useAuth()
   const [error, setError] = useState('')
   const starting = useRef(false)
+  // Осы бетте қолданушы болған ба. Болып, жоғалса — ол шыққан не сессиясы
+  // біткен: оған жаңа қонақ аккаунтын үнсіз ашпай, лендингке апарамыз.
+  const hadUser = useRef(false)
 
   useEffect(() => {
-    if (loading || user || starting.current) return
+    if (user) hadUser.current = true
+  }, [user])
+
+  useEffect(() => {
+    if (loading || user || hadUser.current || starting.current) return
     starting.current = true
     startGuest().catch((cause) => {
       setError(cause.message)
@@ -20,6 +27,8 @@ export default function RequireAuth({ children }) {
   // Сессия тексерілгенше шешім қабылдамаймыз — әйтпесе бет жаңартқанда
   // кірген қолданушы бір сәтке лендингке лақтырылып кетеді.
   if (loading) return <WakingLoader waking={waking} />
+
+  if (!user && hadUser.current) return <Navigate to="/" replace />
 
   if (!user && error) return (
     <main className="mx-auto max-w-md px-4 py-20 text-center">

@@ -132,6 +132,8 @@ export const api = {
   updateTask: (id, payload) => request(`/tasks/${id}`, { method: 'PATCH', body: payload }),
   deleteTask: (id) => request(`/tasks/${id}`, { method: 'DELETE' }),
 
+  clearSamples: () => request('/tasks/samples', { method: 'DELETE' }),
+
   timer: () => request('/timer'),
   startTimer: (taskId) => request('/timer/start', { method: 'POST', body: { task_id: taskId } }),
   stopTimer: () => request('/timer/stop', { method: 'POST' }),

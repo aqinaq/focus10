@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Loader2, MailCheck, Timer } from 'lucide-react'
 import Modal from './Modal'
@@ -35,20 +35,18 @@ export default function AuthModal({ open, mode, onClose, onSwitchMode }) {
     setSent(false)
   }
 
-  // Модаль әр ашылғанда форманы тазартамыз
-  useEffect(() => {
-    if (open) {
-      setForm(emptyForm)
-      clearFeedback()
-    }
-  }, [open])
-
   // Режим ауысқанда (кіру ↔ тіркелу ↔ ұмыттым) email қалады: адам оны
   // жаңа ғана терген, әрі көбіне ауысудың себебі — сол email-мен басқа
-  // әрекет жасау
-  useEffect(() => {
-    if (open) clearFeedback()
-  }, [mode, open])
+  // әрекет жасау.
+  //
+  // Тазалау әдейі effect-те емес: effect форма экранға шыққаннан кейін жүреді
+  // де, тез терілген не браузер толтырған мәнді өшіріп жіберуі мүмкін. Әр
+  // ашылғанда бос форма беруді UIProvider-дегі `key` атқарады.
+  const [shownMode, setShownMode] = useState(mode)
+  if (mode !== shownMode) {
+    setShownMode(mode)
+    clearFeedback()
+  }
 
   const setField = (field) => (event) => {
     const { value } = event.target

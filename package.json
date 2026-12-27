@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "test:watch": "node --test --watch \"server/test/**/*.test.js\"",
     "db:local": "node scripts/local-postgres.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs"
   },
   "dependencies": {

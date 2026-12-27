@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, Clock3, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { api } from '../../lib/api'
 import { useI18n } from '../../i18n/i18nContext'
@@ -16,7 +16,7 @@ const payloadFrom = ({ taskId, startedAt, minutes }) => ({
   duration_minutes: Number(minutes),
 })
 
-export default function TimeEntriesPanel({ tasks, busy, onChange }) {
+export default function TimeEntriesPanel({ tasks, busy, revision, onChange }) {
   const { t, lang, formatDuration } = useI18n()
   const { notify } = useUI()
   const [entries, setEntries] = useState([])
@@ -30,26 +30,39 @@ export default function TimeEntriesPanel({ tasks, busy, onChange }) {
     minutes: '30',
   })
 
-  const load = useCallback(async () => {
-    const data = await api.timeEntries()
-    setEntries(data.entries)
-  }, [])
-
+  // Таймер тоқтаса не тапсырма өшсе, жазбалар панельден тыс өзгереді —
+  // сондықтан әр `revision` сайын қайта жүктейміз.
   useEffect(() => {
-    load().catch((error) => notify(error.message)).finally(() => setLoading(false))
-  }, [load, notify])
+    let cancelled = false
 
-  useEffect(() => {
-    if (form.taskId === '' && tasks[0]) {
-      setForm((current) => ({ ...current, taskId: String(tasks[0].id) }))
+    api
+      .timeEntries()
+      .then((data) => {
+        if (!cancelled) setEntries(data.entries)
+      })
+      .catch((error) => {
+        if (!cancelled) notify(error.message)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
     }
+  }, [revision, notify])
+
+  // Таңдалған тапсырма өшіп қалса да, бар тапсырмаға ауысамыз
+  useEffect(() => {
+    if (tasks.some((task) => String(task.id) === form.taskId)) return
+    const next = tasks[0] ? String(tasks[0].id) : ''
+    if (next !== form.taskId) setForm((current) => ({ ...current, taskId: next }))
   }, [form.taskId, tasks])
 
   const run = async (action) => {
     setSaving(true)
     try {
       await onChange(action)
-      await load()
       setEditing(null)
       setConfirmDelete(null)
     } catch (error) {

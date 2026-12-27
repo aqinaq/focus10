@@ -61,7 +61,7 @@ function readPlanningFields(body, current) {
 // JSON-да сан емес, жол болып шығады.
 const SELECT_TASKS = `
   SELECT t.id, t.title, t.done, t.project_id, t.created_at, t.completed_at,
-         t.estimate_minutes, t.priority, t.due_date,
+         t.estimate_minutes, t.priority, t.due_date, t.is_sample,
          p.name AS project_name,
          COALESCE((SELECT SUM(e.seconds)::int FROM time_entries e
                     WHERE e.task_id = t.id AND e.seconds IS NOT NULL), 0) AS tracked_seconds,
@@ -210,6 +210,17 @@ router.patch('/:id', async (req, res, next) => {
     }
 
     res.json({ task: await taskById(req.user.id, id) })
+  } catch (error) {
+    next(error)
+  }
+})
+
+/** Мысал деректі өшіреді; қолданушы өзі қосқан тапсырмалар мен жобалар қалады. */
+router.delete('/samples', async (req, res, next) => {
+  try {
+    await query('DELETE FROM tasks WHERE user_id = $1 AND is_sample', [req.user.id])
+    await query('DELETE FROM projects WHERE user_id = $1 AND is_sample', [req.user.id])
+    res.status(204).end()
   } catch (error) {
     next(error)
   }

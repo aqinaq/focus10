@@ -30,3 +30,7 @@ server/data/
 
 # Claude Code жергілікті баптаулары
 .claude/
+
+# Playwright
+test-results/
+playwright-report/
