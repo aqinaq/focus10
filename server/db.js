@@ -1,5 +1,6 @@
 import pg from 'pg'
 import { DEFAULT_LANG, translate } from './lib/i18n.js'
+import { resolveTimeZone } from './lib/timezone.js'
 
 const { Pool, types } = pg
 
@@ -41,7 +42,7 @@ const poolMax = Number.isInteger(configuredPoolMax) && configuredPoolMax > 0
 // «Бүгін», «осы апта» деген ұғым қай уақыт белдеуімен есептелетіні.
 // Онсыз есеп серверде UTC бойынша, ал қолданушыда жергілікті уақытпен
 // саналып, күндер жылжып кетеді.
-export const APP_TZ = process.env.APP_TZ ?? 'Asia/Almaty'
+export const APP_TZ = resolveTimeZone(process.env.APP_TZ)
 
 // bigint (COUNT, SUM) әдепкіде жол болып келеді — JSON-да "90" болып
 // шықпауы үшін санға айналдырамыз.
