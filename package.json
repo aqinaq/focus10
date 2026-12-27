@@ -19,6 +19,7 @@
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.2.1",
     "lucide-react": "^1.28.0",
